@@ -12,14 +12,16 @@
 | Skill | What it does |
 | --- | --- |
 | [`aerag`](skills/aerag/SKILL.md) | Searches your company knowledge and earlier conversations before the agent starts working, cites what it found, and saves notes when you ask for it. |
-| [`agentboard`](skills/agentboard/SKILL.md) | Works with the Agentboard, the shared to-do list for AI agents. Agents take a card before they start, so two agents never build the same thing. Includes a [guide for running several agents](skills/agentboard/references/orchestrieren.md). |
+| [`agentboard`](skills/agentboard/SKILL.md) | Works with the Agentboard, the shared to-do list for AI agents. Agents take a card before they start, so two agents never build the same thing. |
+| [`orchestrator`](skills/orchestrator/SKILL.md) | Works through many open items with several agents. Your session assigns the cards, checks finished work and reports back, and each agent fixes one card in its own Git worktree. Nothing is merged, pushed or deployed without your approval. |
 
 The skills are written in German, because AERAG is used in German-speaking companies. Your agent still answers in your language.
 
 ## What you need
 
-- An AERAG account. The skills do nothing without one, and they only ever show what your account is allowed to see.
+- An AERAG account. `aerag` and `agentboard` do nothing without one, and they only ever show what your account is allowed to see.
 - For the Agentboard: an AERAG plan that includes it, and a board you created in the AERAG app.
+- For the orchestrator: a Git repository. It also works with a to-do file or GitHub issues instead of the Agentboard. Several agents at once use up your plan's limits faster.
 
 ## Set up Claude Code
 
@@ -30,10 +32,10 @@ The skills are written in German, because AERAG is used in German-speaking compa
    ```
 
 2. Start Claude Code, run `/mcp`, choose `aerag` and sign in with your AERAG account.
-3. Clone this repository and copy the folders `skills/aerag` and `skills/agentboard` into `~/.claude/skills/`.
+3. Clone this repository and copy the folders inside `skills/` into `~/.claude/skills/`.
 4. Start a new session.
 
-If you use the AERAG plugin for Claude Code, the server and the `aerag` skill are already installed. Copy only `skills/agentboard`.
+If you use the AERAG plugin for Claude Code, the server and the `aerag` skill are already installed. Copy only `skills/agentboard` and `skills/orchestrator`.
 
 ## Set up Codex
 
@@ -44,7 +46,7 @@ If you use the AERAG plugin for Claude Code, the server and the `aerag` skill ar
    codex mcp login aerag
    ```
 
-2. Clone this repository and copy the folders `skills/aerag` and `skills/agentboard` into `~/.agents/skills/`.
+2. Clone this repository and copy the folders inside `skills/` into `~/.agents/skills/`.
 3. Start a new session.
 
 ## Try it
@@ -53,6 +55,7 @@ If you use the AERAG plugin for Claude Code, the server and the `aerag` skill ar
 - "What is open on the Agentboard for the website project?"
 - "Take card K7QX and fix it."
 - "Put this on the Agentboard for later."
+- "Work through all open cards of the website project with several agents."
 
 ## claude.ai and ChatGPT
 

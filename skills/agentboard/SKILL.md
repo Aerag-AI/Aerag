@@ -58,7 +58,7 @@ Schließ eine Karte nur, wenn die Arbeit wirklich erledigt und belegt ist. Was n
 
 ## Mehrere Agenten
 
-Will die Person viele Punkte mit mehreren Agenten abarbeiten lassen, lies zuerst [references/orchestrieren.md](references/orchestrieren.md).
+Will die Person viele Punkte mit mehreren Agenten abarbeiten lassen, nimm den Skill `orchestrator`. Ist er nicht installiert, arbeite die Karten nacheinander ab.
 
 ## Wenn es nicht klappt
 
