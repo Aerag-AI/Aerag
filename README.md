@@ -37,17 +37,26 @@ The skills are written in German, because AERAG is used in German-speaking compa
 
 If you use the AERAG plugin for Claude Code, the server and the `aerag` skill are already installed. Copy only `skills/agentboard` and `skills/orchestrator`.
 
-## Set up Codex
+## Set up GPT in Codex
 
-1. Connect the AERAG server and sign in:
+Use a current Codex client with plugin support. Codex loads these skills under the `aerag:` prefix. The [AERAG plugin](plugins/aerag/plugin.json) includes the [memory skill](plugins/aerag/skills/aerag/SKILL.md), [Agentboard](plugins/aerag/skills/agentboard/SKILL.md), [orchestrator](plugins/aerag/skills/orchestrator/SKILL.md), [setup check](plugins/aerag/skills/aerag-setup/SKILL.md) and the AERAG MCP connection.
 
-   ```bash
-   codex mcp add aerag --url https://mcp.aerag.ai/mcp/code
-   codex mcp login aerag
-   ```
+```sh
+codex plugin marketplace add Aerag-AI/Aerag
+codex plugin add aerag@aerag-ai
+```
 
-2. Clone this repository and copy the folders inside `skills/` into `~/.agents/skills/`.
-3. Start a new session.
+1. Sign in to AERAG when prompted. If the CLI did not prompt, check `codex mcp list` and use `codex mcp login aerag`. If you already connected this server, keep the same account and check the URL is `https://mcp.aerag.ai/mcp/code`. The plugin supplies its own skills. Skip the manual skill copies for Codex.
+2. **For automatic follow-ups**, use a shared AERAG board named `agent` or specify your board in your project instructions. Review the [session startup hook](plugins/aerag/hooks/hooks.json) in `/hooks` or Settings → Hooks. Approving this workflow asks Codex to record concrete follow-ups on the selected board while working. All board members can read them. Without the hook, automatic writes require a separate standing instruction. For read-only work, tell Codex to keep the board read-only.
+3. Start a new session and run `$aerag:aerag-setup`. It checks access without creating cards or notes. Where hooks are unavailable, add the following to your own Codex instructions if you want automatic follow-ups.
+
+> When project work reveals a concrete follow-up, use the AERAG agentboard skill automatically. Check for duplicates and record the next step on board `agent` with the project, priority and origin. Mention it briefly. Leave personal reminders for me. Respect read-only requests.
+
+The hook prints a fixed reminder once at session start. It never reads prompts, writes files or makes network requests. Codex calls AERAG tools using your permissions. It checks who claimed a card, sends heartbeats during active work and releases interrupted work when possible. A stopped client cannot keep sending heartbeats. The plugin does not archive conversations.
+
+For parallel work, request `$aerag:orchestrator`. It requires a Git repository, subagent support and access to `gpt-6.3-astra` with `high` reasoning. Codex checks availability before assigning work and asks before switching models. Search and board work also function without subagents.
+
+To test a checkout, run `python tests/test_codex_plugin.py -v`. With the Codex CLI installed this includes a temporary local install. See the [Codex plugin guide](https://developers.openai.com/codex/plugins/build/) and [hook permissions](https://developers.openai.com/codex/hooks/) for details.
 
 ## Try it
 
