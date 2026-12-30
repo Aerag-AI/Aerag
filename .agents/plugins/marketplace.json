@@ -1,14 +1,16 @@
 {
   "name": "aerag-ai",
   "interface": {
-    "displayName": "AERAG"
+    "displayName": "AERAG Plugin"
   },
   "plugins": [
     {
       "name": "aerag",
       "source": {
-        "source": "local",
-        "path": "./plugins/aerag"
+        "source": "git-subdir",
+        "url": "https://github.com/Aerag-AI/aerag-plugin.git",
+        "path": "./plugins/aerag",
+        "ref": "main"
       },
       "policy": {
         "installation": "AVAILABLE",

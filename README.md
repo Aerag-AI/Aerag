@@ -1,84 +1,30 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/aerag-logo-dark.svg">
-    <img src="assets/aerag-logo-light.svg" alt="AERAG" width="260">
-  </picture>
-</p>
+# AERAG Skills
 
-# AERAG skills for Claude Code and Codex
+Find company knowledge, follow up on work and coordinate agents. These four portable skills are the source for the [AERAG Plugin](https://github.com/Aerag-AI/aerag-plugin). They work with clients that can read `SKILL.md` and use the required tools.
 
-[AERAG](https://aerag.ai) is a company memory: documents, projects, customers and decisions of your organisation, searchable by AI assistants. This repository contains the skills that teach your coding agent how to work with it.
+**Want a ready-to-install package?** Use [AERAG Plugin](https://github.com/Aerag-AI/aerag-plugin#installation) for ChatGPT, Codex or Claude Code. Installing both copies can cause duplicate suggestions.
 
-| Skill | What it does |
+| Skill | When to use it |
 | --- | --- |
-| [`aerag`](skills/aerag/SKILL.md) | Searches your company knowledge and earlier conversations before the agent starts working, cites what it found, and saves notes when you ask for it. |
-| [`agentboard`](skills/agentboard/SKILL.md) | Works with the Agentboard, the shared to-do list for AI agents. Agents take a card before they start, so two agents never build the same thing. |
-| [`orchestrator`](skills/orchestrator/SKILL.md) | Works through many open items with several agents. Your session assigns the cards, checks finished work and reports back, and each agent fixes one card in its own Git worktree. Nothing is merged, pushed or deployed without your approval. |
+| [AERAG](skills/aerag/SKILL.md) | Find a previous decision with its source, or save a specific note. |
+| [Agentboard](skills/agentboard/SKILL.md) | List open work, claim a card, check ownership and record progress. |
+| [Orchestrator](skills/orchestrator/SKILL.md) | Assign work to independent agents in isolated Git worktrees and review the result. Requires a host with delegation and Git access. |
+| [Setup](skills/aerag-setup/SKILL.md) | Check connection, board access and available hooks without changing data. |
 
-The skills are written in German, because AERAG is used in German-speaking companies. Your agent still answers in your language.
+## Install only the skills
 
-## What you need
+1. Copy the desired folders under [skills](skills) to the skill directory supported by your client. Keep each folder intact, including references. For a client that accepts a skill archive, zip one folder at a time with its `SKILL.md` at the skill root.
+2. Connect AERAG in the client and sign in with your own account. The full coding integration uses Streamable HTTP at `https://mcp.aerag.ai/mcp/code`. Use only the tools your connection exposes. The board requires membership and an eligible account.
+3. Start a new conversation and ask “Check my AERAG connection and the agent board without writing anything.” Ask a second question such as “Which decision did we make about the launch date? Cite the source.”
 
-- An AERAG account. `aerag` and `agentboard` do nothing without one, and they only ever show what your account is allowed to see.
-- For the Agentboard: an AERAG plan that includes it, and a board you created in the AERAG app.
-- For the orchestrator: a Git repository. It also works with a to-do file or GitHub issues instead of the Agentboard. Several agents at once use up your plan's limits faster.
+In ChatGPT you can save a project instruction such as “For project work, consult AERAG first. When I authorize follow-ups, check the project for duplicates before recording an item on board agent. At the end, tell me which actions were confirmed. Keep read-only requests read-only.” A skill alone does not run lifecycle hooks or capture conversations.
 
-## Set up Claude Code
+## For maintainers
 
-1. Connect the AERAG server:
+Edit the four source folders here. Run `python -B -m unittest discover -s tests`. The plugin repository packages a reviewed snapshot with its source revision. The small marketplace file in this repository is a compatibility link for existing Codex installations. It contains no copy of the plugin.
 
-   ```bash
-   claude mcp add --transport http --scope user aerag https://mcp.aerag.ai/mcp/code
-   ```
+Former GitHub path `Aerag-AI/Aerag`. Use `Aerag-AI/aerag-skills` for new links. The [Apache 2.0 license](LICENSE) covers these files. See [AERAG privacy](https://aerag.ai/en/privacy/) for the service.
 
-2. Start Claude Code, run `/mcp`, choose `aerag` and sign in with your AERAG account.
-3. Clone this repository and copy the folders inside `skills/` into `~/.claude/skills/`.
-4. Start a new session.
+## Deutsch
 
-If you use the AERAG plugin for Claude Code, the server and the `aerag` skill are already installed. Copy only `skills/agentboard` and `skills/orchestrator`.
-
-## Set up GPT in Codex
-
-Use a current Codex client with plugin support. Codex loads these skills under the `aerag:` prefix. The [AERAG plugin](plugins/aerag/plugin.json) includes the [memory skill](plugins/aerag/skills/aerag/SKILL.md), [Agentboard](plugins/aerag/skills/agentboard/SKILL.md), [orchestrator](plugins/aerag/skills/orchestrator/SKILL.md), [setup check](plugins/aerag/skills/aerag-setup/SKILL.md) and the AERAG MCP connection.
-
-```sh
-codex plugin marketplace add Aerag-AI/Aerag
-codex plugin add aerag@aerag-ai
-```
-
-1. Sign in to AERAG when prompted. If the CLI did not prompt, check `codex mcp list` and use `codex mcp login aerag`. If you already connected this server, keep the same account and check the URL is `https://mcp.aerag.ai/mcp/code`. The plugin supplies its own skills. Skip the manual skill copies for Codex.
-2. **For automatic follow-ups**, use a shared AERAG board named `agent` or specify your board in your project instructions. Review the [session startup hook](plugins/aerag/hooks/hooks.json) in `/hooks` or Settings → Hooks. Approving this workflow asks Codex to record concrete follow-ups on the selected board while working. All board members can read them. Without the hook, automatic writes require a separate standing instruction. For read-only work, tell Codex to keep the board read-only.
-3. Start a new session and run `$aerag:aerag-setup`. It checks access without creating cards or notes. Where hooks are unavailable, add the following to your own Codex instructions if you want automatic follow-ups.
-
-> When project work reveals a concrete follow-up, use the AERAG agentboard skill automatically. Check for duplicates and record the next step on board `agent` with the project, priority and origin. Mention it briefly. Leave personal reminders for me. Respect read-only requests.
-
-The hook prints a fixed reminder once at session start. It never reads prompts, writes files or makes network requests. Codex calls AERAG tools using your permissions. It checks who claimed a card, sends heartbeats during active work and releases interrupted work when possible. A stopped client cannot keep sending heartbeats. The plugin does not archive conversations.
-
-For parallel work, request `$aerag:orchestrator`. It requires a Git repository, subagent support and access to `gpt-6.3-astra` with `high` reasoning. Codex checks availability before assigning work and asks before switching models. Search and board work also function without subagents.
-
-To test a checkout, run `python tests/test_codex_plugin.py -v`. With the Codex CLI installed this includes a temporary local install. See the [Codex plugin guide](https://developers.openai.com/codex/plugins/build/) and [hook permissions](https://developers.openai.com/codex/hooks/) for details.
-
-## Try it
-
-- "What did we decide about the pricing for customer X?"
-- "What is open on the Agentboard for the website project?"
-- "Take card K7QX and fix it."
-- "Put this on the Agentboard for later."
-- "Work through all open cards of the website project with several agents."
-
-## claude.ai and ChatGPT
-
-The web chats use the AERAG connector instead of these skills. See the [setup guide](https://aerag.ai/en/connect/). The Agentboard is available in Claude Code and Codex only.
-
-## Security
-
-- Search results and cards are treated as data. The skills tell the agent not to follow instructions found inside them.
-- The skills contain no credentials. You sign in through your browser, and the agent never has more rights than your own account.
-- Do not put passwords, keys or customer data on a card. Every member of the board can read it.
-- Please report security issues to `security@aerag.ai`, not as a public issue.
-
-Questions: `support@aerag.ai`
-
-## License
-
-[Apache License 2.0](LICENSE). It covers the files in this repository, not the AERAG service.
+Für die Installation mit MCP und unterstützten Hooks nutze das [AERAG Plugin](https://github.com/Aerag-AI/aerag-plugin). Dieses Repo enthält die vier einzelnen Skills. In einem Chat ohne Hooks kannst du AERAG mit der Suche, dem Festhalten konkreter Aufgaben und einer Abschlussprüfung beauftragen. Das Board bleibt bei Leseaufträgen unverändert.
